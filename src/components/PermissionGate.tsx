@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Fingerprint, Shield, CheckCircle, AlertTriangle } from 'lucide-react';
+import { MapPin, Shield, CheckCircle, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
@@ -10,7 +10,6 @@ interface PermissionGateProps {
 
 export const PermissionGate: React.FC<PermissionGateProps> = ({ children }) => {
   const [locationPermission, setLocationPermission] = useState<'pending' | 'granted' | 'denied'>('pending');
-  const [biometricPermission, setBiometricPermission] = useState<'pending' | 'granted' | 'denied'>('pending');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
@@ -119,94 +118,7 @@ export const PermissionGate: React.FC<PermissionGateProps> = ({ children }) => {
     }
   };
 
-  const requestBiometricPermission = async () => {
-    setIsLoading(true);
-    try {
-      // Check if WebAuthn is supported
-      if (!window.PublicKeyCredential) {
-        setBiometricPermission('denied');
-        toast({
-          title: "Biometric Not Supported",
-          description: "Your browser doesn't support WebAuthn/biometric authentication.",
-          variant: "destructive"
-        });
-        setIsLoading(false);
-        return;
-      }
-
-      // Check if platform authenticator (biometric) is available
-      const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-      
-      if (available) {
-        // Try to create a credential to test biometric access
-        try {
-          const credential = await navigator.credentials.create({
-            publicKey: {
-              challenge: new Uint8Array(32),
-              rp: {
-                name: "Coal Worker Attendance",
-                id: window.location.hostname,
-              },
-              user: {
-                id: new Uint8Array(16),
-                name: "test@example.com",
-                displayName: "Test User",
-              },
-              pubKeyCredParams: [{alg: -7, type: "public-key"}],
-              authenticatorSelection: {
-                authenticatorAttachment: "platform",
-                userVerification: "required"
-              },
-              timeout: 60000,
-              attestation: "direct"
-            }
-          });
-
-          if (credential) {
-            setBiometricPermission('granted');
-            toast({
-              title: "Biometric Authentication Ready",
-              description: "Fingerprint/Face ID authentication is available.",
-            });
-          }
-        } catch (credError: any) {
-          console.log('Biometric test error:', credError);
-          if (credError.name === 'NotAllowedError') {
-            setBiometricPermission('denied');
-            toast({
-              title: "Biometric Access Denied",
-              description: "Please allow biometric authentication when prompted.",
-              variant: "destructive"
-            });
-          } else {
-            setBiometricPermission('granted');
-            toast({
-              title: "Biometric Available",
-              description: "Biometric authentication is ready (test failed but device supports it).",
-            });
-          }
-        }
-      } else {
-        setBiometricPermission('denied');
-        toast({
-          title: "Biometric Not Available",
-          description: "This device doesn't have biometric authentication (fingerprint/face ID).",
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      console.error('Biometric permission error:', error);
-      setBiometricPermission('denied');
-      toast({
-        title: "Biometric Check Failed",
-        description: "Unable to check biometric authentication availability.",
-        variant: "destructive"
-      });
-    }
-    setIsLoading(false);
-  };
-
-  const allPermissionsGranted = locationPermission === 'granted' && biometricPermission === 'granted';
+  const allPermissionsGranted = locationPermission === 'granted';
 
   if (allPermissionsGranted) {
     return <>{children}</>;
@@ -283,63 +195,6 @@ export const PermissionGate: React.FC<PermissionGateProps> = ({ children }) => {
               </div>
             </div>
           </Card>
-
-          {/* Biometric Permission */}
-          <Card className="p-6">
-            <div className="flex items-center gap-4">
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                biometricPermission === 'granted' 
-                  ? 'bg-success/10' 
-                  : biometricPermission === 'denied' 
-                  ? 'bg-error/10' 
-                  : 'bg-primary/10'
-              }`}>
-                {biometricPermission === 'granted' ? (
-                  <CheckCircle className="w-6 h-6 text-success" />
-                ) : biometricPermission === 'denied' ? (
-                  <AlertTriangle className="w-6 h-6 text-error" />
-                ) : (
-                  <Fingerprint className="w-6 h-6 text-primary" />
-                )}
-              </div>
-              
-              <div className="flex-1">
-                <h3 className="font-semibold mb-1">Biometric Authentication</h3>
-                <p className="text-sm text-muted-foreground mb-3">
-                  Required for secure identity verification before marking attendance
-                </p>
-                
-                {biometricPermission === 'pending' && (
-                  <Button 
-                    onClick={requestBiometricPermission}
-                    disabled={isLoading}
-                    className="w-full sm:w-auto"
-                  >
-                    {isLoading ? 'Checking...' : 'Check Biometric Availability'}
-                  </Button>
-                )}
-                
-                {biometricPermission === 'granted' && (
-                  <div className="flex items-center gap-2 text-success">
-                    <CheckCircle className="w-4 h-4" />
-                    <span className="text-sm font-medium">Biometric authentication available</span>
-                  </div>
-                )}
-                
-                {biometricPermission === 'denied' && (
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-error">
-                      <AlertTriangle className="w-4 h-4" />
-                      <span className="text-sm font-medium">Biometric authentication not available</span>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      You can still use the system, but some security features will be limited
-                    </p>
-                  </div>
-                )}
-              </div>
-            </div>
-          </Card>
         </div>
 
         {locationPermission === 'denied' && (
@@ -353,21 +208,6 @@ export const PermissionGate: React.FC<PermissionGateProps> = ({ children }) => {
             </Button>
             <p className="text-xs text-muted-foreground mt-2">
               Use approximate location for attendance (suitable for laptops)
-            </p>
-          </div>
-        )}
-
-        {locationPermission === 'granted' && biometricPermission === 'denied' && (
-          <div className="text-center">
-            <Button 
-              onClick={() => setBiometricPermission('granted')} 
-              variant="outline"
-              className="w-full sm:w-auto"
-            >
-              Continue Without Biometric
-            </Button>
-            <p className="text-xs text-muted-foreground mt-2">
-              You can enable biometric authentication later in settings
             </p>
           </div>
         )}

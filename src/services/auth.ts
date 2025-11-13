@@ -37,6 +37,9 @@ const MOCK_USERS: User[] = [
   }
 ];
 
+import { AttendanceHistoryService } from "./attendanceHistory";
+import { LoginAttendanceService } from "./loginAttendance";
+
 class AuthService {
   private currentUser: User | null = null;
 
@@ -44,28 +47,52 @@ class AuthService {
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Find user by email
-    const user = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
-    
-    if (!user) {
+    // Check if password is "psnapsna"
+    if (password !== 'psnapsna') {
       return {
         user: null,
-        error: 'User not found'
+        error: 'Invalid password. Use "psnapsna" to login.'
       };
     }
 
-    // For demo purposes, accept any password that matches the requirement
-    if (password.length < 6) {
+    // Check if email has valid format (contains @ symbol)
+    if (!email.includes('@') || email.split('@').length !== 2 || !email.split('@')[1].includes('.')) {
       return {
         user: null,
-        error: 'Password must be at least 6 characters'
+        error: 'Please enter a valid email address.'
       };
+    }
+
+    // Find existing user by email or create a new one
+    let user = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+    
+    if (!user) {
+      // Create a new user for any valid email address
+      const name = email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+      const employeeId = `EMP${String(MOCK_USERS.length + 1).padStart(3, '0')}`;
+      
+      user = {
+        id: (MOCK_USERS.length + 1).toString(),
+        email: email.toLowerCase(),
+        name: name,
+        role: 'worker',
+        employeeId: employeeId
+      };
+      
+      // Add to mock users array
+      MOCK_USERS.push(user);
     }
 
     this.currentUser = user;
     
     // Store in localStorage for persistence
     localStorage.setItem('coal_worker_auth', JSON.stringify(user));
+
+    // Record login in attendance history
+    await AttendanceHistoryService.recordLogin(user);
+    
+    // Record automatic login attendance (for JSON reports)
+    await LoginAttendanceService.recordLogin(user);
 
     return {
       user,
@@ -74,6 +101,14 @@ class AuthService {
   }
 
   async signOut(): Promise<void> {
+    const currentUser = this.currentUser;
+    await AttendanceHistoryService.recordLogout(currentUser);
+    
+    // Record logout in login attendance
+    if (currentUser) {
+      await LoginAttendanceService.recordLogout(currentUser);
+    }
+    
     this.currentUser = null;
     localStorage.removeItem('coal_worker_auth');
   }
@@ -110,28 +145,59 @@ class AuthService {
     // Simulate network delay
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    // Check if user already exists
-    const existingUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
-    if (existingUser) {
+    // Check if password is "psnapsna"
+    if (password !== 'psnapsna') {
       return {
         user: null,
-        error: 'User already exists'
+        error: 'Invalid password. Use "psnapsna" to signup.'
+      };
+    }
+
+    // Check if email has valid format (contains @ symbol)
+    if (!email.includes('@') || email.split('@').length !== 2 || !email.split('@')[1].includes('.')) {
+      return {
+        user: null,
+        error: 'Please enter a valid email address.'
+      };
+    }
+
+    // Check if user already exists, if so, just sign them in
+    const existingUser = MOCK_USERS.find(u => u.email.toLowerCase() === email.toLowerCase());
+    if (existingUser) {
+      this.currentUser = existingUser;
+      localStorage.setItem('coal_worker_auth', JSON.stringify(existingUser));
+      
+      // Record login in attendance history
+      await AttendanceHistoryService.recordLogin(existingUser);
+      
+      // Record automatic login attendance (for JSON reports)
+      await LoginAttendanceService.recordLogin(existingUser);
+      
+      return {
+        user: existingUser,
+        error: null
       };
     }
 
     // Create new user
     const newUser: User = {
       id: (MOCK_USERS.length + 1).toString(),
-      email,
-      name,
+      email: email.toLowerCase(),
+      name: name || email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
       role: 'worker',
-      employeeId: `CW${String(MOCK_USERS.length + 1).padStart(3, '0')}`
+      employeeId: `EMP${String(MOCK_USERS.length + 1).padStart(3, '0')}`
     };
 
     MOCK_USERS.push(newUser);
     this.currentUser = newUser;
     
     localStorage.setItem('coal_worker_auth', JSON.stringify(newUser));
+
+    // Record login in attendance history
+    await AttendanceHistoryService.recordLogin(newUser);
+    
+    // Record automatic login attendance (for JSON reports)
+    await LoginAttendanceService.recordLogin(newUser);
 
     return {
       user: newUser,

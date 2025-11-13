@@ -62,6 +62,7 @@ const Login = () => {
       }
       
       if (user) {
+        // Login is already recorded in authService.signIn()
         setLoading(false);
         navigate("/", { replace: true });
       }
@@ -117,5 +118,3 @@ const Login = () => {
 };
 
 export default Login;
-
-

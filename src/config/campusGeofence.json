@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Campus Rectangle Boundary",
+        "description": "Rectangle-shaped campus geofence area for attendance tracking",
+        "campusId": "rectangle-campus",
+        "isActive": true
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              77.8975071887516,
+              10.415281854976968
+            ],
+            [
+              77.90268758270668,
+              10.415281854976968
+            ],
+            [
+              77.90268758270668,
+              10.417965489366665
+            ],
+            [
+              77.8975071887516,
+              10.417965489366665
+            ],
+            [
+              77.8975071887516,
+              10.415281854976968
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    }
+  ]
+}

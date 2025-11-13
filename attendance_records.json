@@ -1,0 +1,16 @@
+[
+    {
+        "user_id": "S101",
+        "name": "E. Student",
+        "role": "student",
+        "check_in_timestamp": "2025-11-13 03:43:41",
+        "check_out_timestamp": "2025-11-13 03:43:46"
+    },
+    {
+        "user_id": "S101",
+        "name": "E. Student",
+        "role": "student",
+        "check_in_timestamp": "2025-11-13 03:45:17",
+        "check_out_timestamp": "2025-11-13 03:45:22"
+    }
+]

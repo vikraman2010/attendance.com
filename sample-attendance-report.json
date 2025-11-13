@@ -1,0 +1,40 @@
+{
+  "reportGenerated": "2025-11-13T04:41:00.000Z",
+  "totalUsers": 0,
+  "totalSessions": 0,
+  "activeSessions": 0,
+  "completedSessions": 0,
+  "reportPeriod": {
+    "startDate": "2025-11-13",
+    "endDate": "2025-11-13"
+  },
+  "summary": {
+    "totalCheckIns": 0,
+    "totalCheckOuts": 0,
+    "averageSessionDuration": "0h",
+    "longestSession": "0h",
+    "shortestSession": "0h"
+  },
+  "attendanceRecords": [],
+  "campusStatistics": {
+    "mainCampusCheckIns": 0,
+    "secondaryCampusCheckIns": 0,
+    "outsideCampusAttempts": 0
+  },
+  "message": "No attendance records found. Users need to login and mark attendance to generate real data.",
+  "instructions": {
+    "howToGenerateRealData": [
+      "1. Login with any email address using password 'psnapsna'",
+      "2. Allow location access when prompted",
+      "3. If inside campus boundaries (11.023155, 76.962202 or 77.900, 10.416), click 'Mark Attendance'",
+      "4. Generate report again to see real attendance data"
+    ],
+    "realDataWillInclude": [
+      "Actual user names and emails from login",
+      "Real GPS coordinates from user's device", 
+      "Actual check-in/check-out timestamps",
+      "Campus status based on real location",
+      "Device information from user's browser"
+    ]
+  }
+}
