@@ -1,0 +1,23 @@
+{
+  "attendanceData": {
+    "reportGenerated": "2025-11-13T06:18:00.000Z",
+    "totalUsers": 0,
+    "totalSessions": 0,
+    "activeSessions": 0,
+    "completedSessions": 0,
+    "users": []
+  },
+  "metadata": {
+    "fileDescription": "Centralized attendance data for all users",
+    "lastUpdated": "2025-11-13T06:18:00.000Z",
+    "version": "1.0",
+    "campusLocation": "Rectangle Campus Boundary",
+    "geofenceCoordinates": [
+      [77.8975071887516, 10.415281854976968],
+      [77.90268758270668, 10.415281854976968],
+      [77.90268758270668, 10.417965489366665],
+      [77.8975071887516, 10.417965489366665],
+      [77.8975071887516, 10.415281854976968]
+    ]
+  }
+}

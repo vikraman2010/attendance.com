@@ -39,6 +39,7 @@ const MOCK_USERS: User[] = [
 
 import { AttendanceHistoryService } from "./attendanceHistory";
 import { LoginAttendanceService } from "./loginAttendance";
+import { CentralizedAttendanceService } from "./centralizedAttendance";
 
 class AuthService {
   private currentUser: User | null = null;
@@ -93,6 +94,9 @@ class AuthService {
     
     // Record automatic login attendance (for JSON reports)
     await LoginAttendanceService.recordLogin(user);
+    
+    // Record in centralized attendance file
+    await CentralizedAttendanceService.recordUserLogin(user);
 
     return {
       user,
@@ -107,6 +111,9 @@ class AuthService {
     // Record logout in login attendance
     if (currentUser) {
       await LoginAttendanceService.recordLogout(currentUser);
+      
+      // Record logout in centralized attendance file
+      await CentralizedAttendanceService.recordUserLogout(currentUser);
     }
     
     this.currentUser = null;
@@ -173,6 +180,9 @@ class AuthService {
       // Record automatic login attendance (for JSON reports)
       await LoginAttendanceService.recordLogin(existingUser);
       
+      // Record in centralized attendance file
+      await CentralizedAttendanceService.recordUserLogin(existingUser);
+      
       return {
         user: existingUser,
         error: null
@@ -198,6 +208,9 @@ class AuthService {
     
     // Record automatic login attendance (for JSON reports)
     await LoginAttendanceService.recordLogin(newUser);
+    
+    // Record in centralized attendance file
+    await CentralizedAttendanceService.recordUserLogin(newUser);
 
     return {
       user: newUser,
